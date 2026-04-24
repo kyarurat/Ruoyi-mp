@@ -36,6 +36,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			</if>
 		</where>
 	</select>
+
+	<select id="selectPostPage" resultMap="SysPostResult">
+	    <include refid="selectPostVo"/>
+		<where>
+			<if test="post.postCode != null and post.postCode != ''">
+				AND post_code like concat('%', #{post.postCode}, '%')
+			</if>
+			<if test="post.status != null and post.status != ''">
+				AND status = #{post.status}
+			</if>
+			<if test="post.postName != null and post.postName != ''">
+				AND post_name like concat('%', #{post.postName}, '%')
+			</if>
+		</where>
+	</select>
 	
 	<select id="selectPostAll" resultMap="SysPostResult">
 		<include refid="selectPostVo"/>

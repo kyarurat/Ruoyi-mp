@@ -1,6 +1,8 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.constant.UserConstants;
@@ -35,6 +37,20 @@ public class SysPostServiceImpl implements ISysPostService
     public List<SysPost> selectPostList(SysPost post)
     {
         return postMapper.selectPostList(post);
+    }
+
+    /**
+     * 分页查询岗位信息集合
+     *
+     * @param page 分页对象
+     * @param post 岗位信息
+     * @return 岗位分页结果
+     */
+    @Override
+    public IPage<SysPost> selectPostPage(Page<SysPost> page, SysPost post)
+    {
+        page.setRecords(postMapper.selectPostPage(page, post));
+        return page;
     }
 
     /**

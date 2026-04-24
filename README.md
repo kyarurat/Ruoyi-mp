@@ -20,6 +20,27 @@
 * 高效率开发，使用代码生成器可以一键生成前后端代码。
 * 阿里云折扣场：[点我进入](http://aly.ruoyi.vip)，腾讯云秒杀场：[点我进入](http://txy.ruoyi.vip)&nbsp;&nbsp;
 
+## 项目改动说明
+
+当前仓库已接入 `MyBatis-Plus`，并保留原有 `MyBatis + PageHelper` 写法兼容：
+
+* 旧的 `Mapper.xml` / `PageHelper.startPage()` 查询链路可继续使用。
+* 新的数据库 CRUD 可直接使用 `MyBatis-Plus` 语法。
+* 新旧两套分页目前并行，便于逐步迁移而不是一次性重构全部列表接口。
+
+新的分页公共基座位置：
+
+* [ruoyi-common/src/main/java/com/ruoyi/common/core/controller/BaseController.java](./ruoyi-common/src/main/java/com/ruoyi/common/core/controller/BaseController.java)
+* [ruoyi-common/src/main/java/com/ruoyi/common/utils/PageUtils.java](./ruoyi-common/src/main/java/com/ruoyi/common/utils/PageUtils.java)
+
+当前 MyBatis-Plus 分页示例：
+
+* Controller: [ruoyi-admin/src/main/java/com/ruoyi/web/controller/system/SysPostController.java](./ruoyi-admin/src/main/java/com/ruoyi/web/controller/system/SysPostController.java)
+* Service: [ruoyi-system/src/main/java/com/ruoyi/system/service/ISysPostService.java](./ruoyi-system/src/main/java/com/ruoyi/system/service/ISysPostService.java)
+* ServiceImpl: [ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysPostServiceImpl.java](./ruoyi-system/src/main/java/com/ruoyi/system/service/impl/SysPostServiceImpl.java)
+* Mapper: [ruoyi-system/src/main/java/com/ruoyi/system/mapper/SysPostMapper.java](./ruoyi-system/src/main/java/com/ruoyi/system/mapper/SysPostMapper.java)
+* Mapper XML: [ruoyi-system/src/main/resources/mapper/system/SysPostMapper.xml](./ruoyi-system/src/main/resources/mapper/system/SysPostMapper.xml)
+
 # 版本分支
 
 RuoYi-Vue 后端项目提供 Spring Boot 2.x / 3.x / 4.x 多版本分支的并行维护。

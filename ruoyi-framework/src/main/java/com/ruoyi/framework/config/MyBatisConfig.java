@@ -7,6 +7,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
 import javax.sql.DataSource;
+import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
 import com.github.pagehelper.PageInterceptor;
 import org.apache.ibatis.io.VFS;
@@ -115,6 +118,14 @@ public class MyBatisConfig
     }
 
     @Bean
+    public MybatisPlusInterceptor mybatisPlusInterceptor()
+    {
+        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
+        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
+        return interceptor;
+    }
+
+    @Bean
     public PageInterceptor pageInterceptor()
     {
         PageInterceptor interceptor = new PageInterceptor();
@@ -139,7 +150,10 @@ public class MyBatisConfig
     }
 
     @Bean
-    public SqlSessionFactory sqlSessionFactory(DataSource dataSource, PageInterceptor pageInterceptor) throws Exception
+    public SqlSessionFactory sqlSessionFactory(
+            DataSource dataSource,
+            MybatisPlusInterceptor mybatisPlusInterceptor,
+            PageInterceptor pageInterceptor) throws Exception
     {
         String typeAliasesPackage = env.getProperty("mybatis.typeAliasesPackage");
         String mapperLocations = env.getProperty("mybatis.mapperLocations");
@@ -150,7 +164,7 @@ public class MyBatisConfig
         sessionFactory.setTypeAliasesPackage(typeAliasesPackage);
         sessionFactory.setMapperLocations(resolveMapperLocations(StringUtils.split(mapperLocations, ",")));
         sessionFactory.setConfigLocation(new DefaultResourceLoader().getResource(configLocation));
-        sessionFactory.setPlugins(pageInterceptor);
+        sessionFactory.setPlugins(mybatisPlusInterceptor, pageInterceptor);
         return sessionFactory.getObject();
     }
 }

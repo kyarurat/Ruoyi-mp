@@ -3,6 +3,8 @@ package com.ruoyi.common.core.controller;
 import java.beans.PropertyEditorSupport;
 import java.util.Date;
 import java.util.List;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.WebDataBinder;
@@ -56,6 +58,14 @@ public class BaseController
     }
 
     /**
+     * 构建 MyBatis-Plus 分页对象
+     */
+    protected <T> Page<T> buildPage()
+    {
+        return PageUtils.buildPage();
+    }
+
+    /**
      * 设置请求排序数据
      */
     protected void startOrderBy()
@@ -87,6 +97,19 @@ public class BaseController
         rspData.setMsg("查询成功");
         rspData.setRows(list);
         rspData.setTotal(new PageInfo(list).getTotal());
+        return rspData;
+    }
+
+    /**
+     * 响应 MyBatis-Plus 分页数据
+     */
+    protected TableDataInfo getDataTable(IPage<?> page)
+    {
+        TableDataInfo rspData = new TableDataInfo();
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setMsg("查询成功");
+        rspData.setRows(page.getRecords());
+        rspData.setTotal(page.getTotal());
         return rspData;
     }
 
