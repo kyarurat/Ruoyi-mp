@@ -50,3 +50,4 @@ nbdist/
 logs/
 /application.yml
 doc/
+/data/
