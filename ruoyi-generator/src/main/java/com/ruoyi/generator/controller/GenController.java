@@ -19,10 +19,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.alibaba.druid.DbType;
-import com.alibaba.druid.sql.SQLUtils;
-import com.alibaba.druid.sql.ast.SQLStatement;
-import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlCreateTableStatement;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -36,6 +32,8 @@ import com.ruoyi.generator.domain.GenTable;
 import com.ruoyi.generator.domain.GenTableColumn;
 import com.ruoyi.generator.service.IGenTableColumnService;
 import com.ruoyi.generator.service.IGenTableService;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 代码生成 操作处理
@@ -46,6 +44,8 @@ import com.ruoyi.generator.service.IGenTableService;
 @RequestMapping("/tool/gen")
 public class GenController extends BaseController
 {
+    private static final Pattern CREATE_TABLE_PATTERN = Pattern.compile("(?i)create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:[\\w]+\\.)?\"?([\\w]+)\"?");
+
     @Autowired
     private IGenTableService genTableService;
 
@@ -133,24 +133,24 @@ public class GenController extends BaseController
         try
         {
             SqlUtil.filterKeyword(sql);
-            List<SQLStatement> sqlStatements = SQLUtils.parseStatements(sql, DbType.mysql);
             List<String> tableNames = new ArrayList<>();
-            for (SQLStatement sqlStatement : sqlStatements)
+            Matcher matcher = CREATE_TABLE_PATTERN.matcher(sql);
+            while (matcher.find())
             {
-                if (sqlStatement instanceof MySqlCreateTableStatement)
-                {
-                    MySqlCreateTableStatement createTableStatement = (MySqlCreateTableStatement) sqlStatement;
-                    if (genTableService.createTable(createTableStatement.toString()))
-                    {
-                        String tableName = createTableStatement.getTableName().replaceAll("`", "");
-                        tableNames.add(tableName);
-                    }
-                }
+                tableNames.add(matcher.group(1));
             }
-            List<GenTable> tableList = genTableService.selectDbTableListByNames(tableNames.toArray(new String[tableNames.size()]));
-            String operName = SecurityUtils.getUsername();
-            genTableService.importGenTable(tableList, tplWebType, operName);
-            return AjaxResult.success();
+            if (tableNames.isEmpty())
+            {
+                return AjaxResult.error("未识别到 CREATE TABLE 语句");
+            }
+            if (genTableService.createTable(sql))
+            {
+                List<GenTable> tableList = genTableService.selectDbTableListByNames(tableNames.toArray(new String[0]));
+                String operName = SecurityUtils.getUsername();
+                genTableService.importGenTable(tableList, tplWebType, operName);
+                return AjaxResult.success();
+            }
+            return AjaxResult.error("创建表结构失败");
         }
         catch (Exception e)
         {
