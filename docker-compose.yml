@@ -1,16 +1,21 @@
 services:
-  postgres:
-    image: postgres:17
-    container_name: postgres-event
+  mysql:
+    image: mysql:8.0.42
+    container_name: mysql-event
     restart: no
     environment:
-      POSTGRES_USER: "event"
-      POSTGRES_PASSWORD: "Aa@147258"
-      POSTGRES_DB: "event"
+      MYSQL_ROOT_PASSWORD: "Aa@147258"
+      MYSQL_DATABASE: "event"
+      MYSQL_USER: "event"
+      MYSQL_PASSWORD: "Aa@147258"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
     ports:
-      - "15432:5432"
+      - "13306:3306"
     volumes:
-      - ./data/db/postgres_data:/var/lib/postgresql/data
+      - ./data/db/mysql_data:/var/lib/mysql
 
   redis:
     image: redis:8.6.2
