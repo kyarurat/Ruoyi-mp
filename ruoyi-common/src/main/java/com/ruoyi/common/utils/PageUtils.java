@@ -53,20 +53,20 @@ public class PageUtils extends PageHelper
 
     private static long normalizePageNum(Integer pageNum, Boolean reasonable)
     {
-        if (pageNum == null)
+        if (pageNum == null || pageNum < 1)
         {
             return 1L;
         }
-        return Boolean.TRUE.equals(reasonable) && pageNum < 1 ? 1L : pageNum.longValue();
+        return pageNum.longValue();
     }
 
     private static long normalizePageSize(Integer pageSize, Boolean reasonable)
     {
-        if (pageSize == null)
+        if (pageSize == null || pageSize < 1)
         {
             return 10L;
         }
-        return Boolean.TRUE.equals(reasonable) && pageSize < 1 ? 10L : pageSize.longValue();
+        return pageSize.longValue();
     }
 
     private static List<OrderItem> buildOrderItems(PageDomain pageDomain)
