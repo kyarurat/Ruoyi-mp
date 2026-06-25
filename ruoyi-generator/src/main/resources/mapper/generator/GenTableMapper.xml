@@ -94,13 +94,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<if test="tableComment != null and tableComment != ''">
 			AND lower(coalesce(obj_description(c.oid), '')) like lower('%' || #{tableComment} || '%')
 		</if>
-		<if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
-			AND create_time <![CDATA[ >= ]]> CAST(#{params.beginTime} AS TIMESTAMP)
-		</if>
-		<if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
-			AND create_time <![CDATA[ <= ]]> CAST(#{params.endTime} AS TIMESTAMP)
-		</if>
-        order by create_time desc
+        order by c.relname asc
 	</select>
 	
 	<select id="selectDbTableListByNames" resultMap="GenTableResult">
