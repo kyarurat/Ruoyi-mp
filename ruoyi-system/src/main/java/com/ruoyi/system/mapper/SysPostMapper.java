@@ -2,6 +2,7 @@ package com.ruoyi.system.mapper;
 
 import java.util.List;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.system.domain.SysPost;
 
 /**
@@ -26,7 +27,7 @@ public interface SysPostMapper
      * @param post 岗位信息
      * @return 岗位数据集合
      */
-    public List<SysPost> selectPostPage(Page<SysPost> page, SysPost post);
+    public List<SysPost> selectPostPage(Page<SysPost> page, @Param("post") SysPost post);
 
     /**
      * 查询所有岗位
