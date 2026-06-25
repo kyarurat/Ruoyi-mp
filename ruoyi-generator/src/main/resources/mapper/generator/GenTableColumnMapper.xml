@@ -63,7 +63,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		           end as is_pk,
 		       a.attnum as sort,
 		       coalesce(col_description(a.attrelid, a.attnum), '') as column_comment,
-		       case when a.attidentity in ('a', 'd') then '1' else '0' end as is_increment,
+		       case when a.attidentity in ('a', 'd')
+                 or exists (select 1 from pg_attrdef ad
+                            where ad.adrelid = a.attrelid
+                              and ad.adnum = a.attnum
+                              and pg_get_expr(ad.adbin, ad.adrelid) like 'nextval%')
+            then '1' else '0' end as is_increment,
 		       format_type(a.atttypid, a.atttypmod) as column_type
 		from pg_attribute a
 		         join pg_class c on c.oid = a.attrelid

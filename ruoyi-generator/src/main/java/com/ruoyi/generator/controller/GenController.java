@@ -44,7 +44,8 @@ import java.util.regex.Pattern;
 @RequestMapping("/tool/gen")
 public class GenController extends BaseController
 {
-    private static final Pattern CREATE_TABLE_PATTERN = Pattern.compile("(?i)create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:[\\w]+\\.)?\"?([\\w]+)\"?");
+    // group(1): quoted name (preserves case), group(2): unquoted name (PostgreSQL folds to lowercase)
+    private static final Pattern CREATE_TABLE_PATTERN = Pattern.compile("(?i)create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:[\\w\"]+\\.)?(?:\"([\\w]+)\"|([\\w]+))");
 
     @Autowired
     private IGenTableService genTableService;
@@ -137,7 +138,9 @@ public class GenController extends BaseController
             Matcher matcher = CREATE_TABLE_PATTERN.matcher(sql);
             while (matcher.find())
             {
-                tableNames.add(matcher.group(1));
+                // quoted identifier preserves case; unquoted is folded to lowercase by PostgreSQL
+                String name = matcher.group(1) != null ? matcher.group(1) : matcher.group(2).toLowerCase();
+                tableNames.add(name);
             }
             if (tableNames.isEmpty())
             {
